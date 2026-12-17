@@ -1,7 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- light theme -->
-    <style name="GadgetbridgeTheme" parent="Theme.Material3.Light">
+    <style name="GadgetbridgeTheme" parent="Theme.Material3Expressive.Light">
         <item name="colorSurface">@color/window_background_light</item>
         <item name="colorSurfaceContainerLowest">@color/surface_container_lowest_light</item>
         <item name="colorSurfaceContainerLow">@color/surface_container_low_light</item>
@@ -111,7 +111,7 @@
     </style>
 
     <!-- dark theme -->
-    <style name="GadgetbridgeThemeDark" parent="Theme.Material3.Dark">
+    <style name="GadgetbridgeThemeDark" parent="Theme.Material3Expressive.Dark">
         <!-- Neutral greys, instead of the slightly tinted Material 3 defaults -->
         <item name="colorSurface">@color/window_background_dark</item>
         <item name="colorSurfaceContainerLowest">@color/surface_container_lowest_dark</item>
@@ -232,7 +232,7 @@
     </style>
 
     <!-- Material 3 dynamic color (Material You) themes -->
-    <style name="GadgetbridgeThemeDynamicLight" parent="Theme.Material3.DynamicColors.Light">
+    <style name="GadgetbridgeThemeDynamicLight" parent="Theme.Material3Expressive.DynamicColors.Light">
         <item name="textColorPrimary">?attr/colorOnSurface</item>
         <item name="textColorSecondary">?attr/colorOnSurfaceVariant</item>
         <item name="elevationOverlayEnabled">false</item>
@@ -304,7 +304,7 @@
         <item name="value_line">?attr/colorOutlineVariant</item>
         <item name="gauge_track">?attr/colorSurfaceContainerHighest</item>
     </style>
-    <style name="GadgetbridgeThemeDynamicDark" parent="Theme.Material3.DynamicColors.Dark">
+    <style name="GadgetbridgeThemeDynamicDark" parent="Theme.Material3Expressive.DynamicColors.Dark">
         <item name="textColorPrimary">?attr/colorOnSurface</item>
         <item name="textColorSecondary">?attr/colorOnSurfaceVariant</item>
         <item name="elevationOverlayEnabled">false</item>
