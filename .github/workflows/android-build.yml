@@ -15,6 +15,13 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Throwaway CI signing keystore committed to this fork (see .github/ci-signing.jks).
+      # Signs debug, release and nightly APKs with a stable key across CI runs.
+      CI_STORE_FILE: ${{ github.workspace }}/.github/ci-signing.jks
+      CI_STORE_PASSWORD: gadgetbridge-ci
+      CI_KEY_ALIAS: gadgetbridge-ci
+      CI_KEY_PASSWORD: gadgetbridge-ci
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -58,13 +65,13 @@ jobs:
       # Build each mainline variant in its own Gradle invocation, sequentially, so
       # KSP / R8 do not run concurrently and exhaust the daemon heap.
       - name: Build mainline debug APK
-        run: ./gradlew --no-daemon --no-parallel --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" :app:assembleMainlineDebug
+        run: ./gradlew --no-daemon --no-parallel --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" -Dci_store_file="$CI_STORE_FILE" -Dci_store_password="$CI_STORE_PASSWORD" -Dci_key_alias="$CI_KEY_ALIAS" -Dci_key_password="$CI_KEY_PASSWORD" :app:assembleMainlineDebug
 
       - name: Build mainline release APK
-        run: ./gradlew --no-daemon --no-parallel --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" :app:assembleMainlineRelease
+        run: ./gradlew --no-daemon --no-parallel --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" -Dci_store_file="$CI_STORE_FILE" -Dci_store_password="$CI_STORE_PASSWORD" -Dci_key_alias="$CI_KEY_ALIAS" -Dci_key_password="$CI_KEY_PASSWORD" :app:assembleMainlineRelease
 
       - name: Build mainline nightly APK
-        run: ./gradlew --no-daemon --no-parallel --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" :app:assembleMainlineNightly
+        run: ./gradlew --no-daemon --no-parallel --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" -Dci_store_file="$CI_STORE_FILE" -Dci_store_password="$CI_STORE_PASSWORD" -Dci_key_alias="$CI_KEY_ALIAS" -Dci_key_password="$CI_KEY_PASSWORD" :app:assembleMainlineNightly
 
       - name: Upload debug APK
         if: always()
