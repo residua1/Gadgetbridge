@@ -59,8 +59,8 @@ jobs:
             "$SDKMANAGER" --install "$pkg" >/dev/null 2>&1 || echo "Could not install $pkg (letting Gradle resolve SDK components)"
           done
 
-      - name: Run Nostr sync tests
-        run: ./gradlew --no-daemon --stacktrace :app:testMainlineDebugUnitTest --tests "nodomain.freeyourgadget.gadgetbridge.nostr.*"
+      - name: Run Nostr sync and Xiaomi sleep v6 tests
+        run: ./gradlew --no-daemon --stacktrace :app:testMainlineDebugUnitTest --tests "nodomain.freeyourgadget.gadgetbridge.nostr.*" --tests "nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.activity.impl.SleepDetailsParserTest"
 
       # Build each mainline variant in its own Gradle invocation, sequentially, so
       # KSP / R8 do not run concurrently and exhaust the daemon heap.
