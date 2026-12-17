@@ -48,15 +48,23 @@ jobs:
           echo "sdkmanager=$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
           "$SDKMANAGER" --list 2>/dev/null | grep -E "platforms;android-3[67]|build-tools;3[67]" | head -n 60 || true
-          for pkg in "platform-tools" "platforms;android-37.2" "platforms;android-37" "build-tools;37.0.0"; do
+          for pkg in "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"; do
             "$SDKMANAGER" --install "$pkg" >/dev/null 2>&1 || echo "Could not install $pkg (letting Gradle resolve SDK components)"
           done
 
       - name: Run Nostr sync tests
         run: ./gradlew --no-daemon --stacktrace :app:testMainlineDebugUnitTest --tests "nodomain.freeyourgadget.gadgetbridge.nostr.*"
 
-      - name: Build APKs
-        run: ./gradlew --no-daemon --stacktrace assembleDebug assembleRelease assembleMainlineNightly
+      # Build each mainline variant in its own Gradle invocation, sequentially, so
+      # KSP / R8 do not run concurrently and exhaust the daemon heap.
+      - name: Build mainline debug APK
+        run: ./gradlew --no-daemon --no-parallel --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" :app:assembleMainlineDebug
+
+      - name: Build mainline release APK
+        run: ./gradlew --no-daemon --no-parallel --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" :app:assembleMainlineRelease
+
+      - name: Build mainline nightly APK
+        run: ./gradlew --no-daemon --no-parallel --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" :app:assembleMainlineNightly
 
       - name: Upload debug APK
         if: always()
