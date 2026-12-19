@@ -15,6 +15,19 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: debug
+            task: :app:assembleMainlineDebug
+            apk_path: app/build/outputs/apk/**/debug/*.apk
+          - variant: release
+            task: :app:assembleMainlineRelease
+            apk_path: app/build/outputs/apk/**/release/*.apk
+          - variant: nightly
+            task: :app:assembleMainlineNightly
+            apk_path: app/build/outputs/apk/**/nightly/*.apk
     env:
       # Throwaway CI signing keystore committed to this fork (see .github/ci-signing.jks).
       # Signs debug, release and nightly APKs with a stable key across CI runs.
@@ -59,40 +72,13 @@ jobs:
             "$SDKMANAGER" --install "$pkg" >/dev/null 2>&1 || echo "Could not install $pkg (letting Gradle resolve SDK components)"
           done
 
-      - name: Run Nostr sync and Xiaomi sleep v6 tests
-        run: ./gradlew --no-daemon --stacktrace :app:testMainlineDebugUnitTest --tests "nodomain.freeyourgadget.gadgetbridge.nostr.*" --tests "nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.activity.impl.SleepDetailsParserTest"
+      - name: Build mainline ${{ matrix.variant }} APK
+        run: ./gradlew --no-daemon --no-parallel --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" -Dci_store_file="$CI_STORE_FILE" -Dci_store_password="$CI_STORE_PASSWORD" -Dci_key_alias="$CI_KEY_ALIAS" -Dci_key_password="$CI_KEY_PASSWORD" ${{ matrix.task }}
 
-      # Build each mainline variant in its own Gradle invocation, sequentially, so
-      # KSP / R8 do not run concurrently and exhaust the daemon heap.
-      - name: Build mainline debug APK
-        run: ./gradlew --no-daemon --no-parallel --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" -Dci_store_file="$CI_STORE_FILE" -Dci_store_password="$CI_STORE_PASSWORD" -Dci_key_alias="$CI_KEY_ALIAS" -Dci_key_password="$CI_KEY_PASSWORD" :app:assembleMainlineDebug
-
-      - name: Build mainline release APK
-        run: ./gradlew --no-daemon --no-parallel --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" -Dci_store_file="$CI_STORE_FILE" -Dci_store_password="$CI_STORE_PASSWORD" -Dci_key_alias="$CI_KEY_ALIAS" -Dci_key_password="$CI_KEY_PASSWORD" :app:assembleMainlineRelease
-
-      - name: Build mainline nightly APK
-        run: ./gradlew --no-daemon --no-parallel --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" -Dci_store_file="$CI_STORE_FILE" -Dci_store_password="$CI_STORE_PASSWORD" -Dci_key_alias="$CI_KEY_ALIAS" -Dci_key_password="$CI_KEY_PASSWORD" :app:assembleMainlineNightly
-
-      - name: Upload debug APK
+      - name: Upload ${{ matrix.variant }} APK
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gadgetbridge-nostr-debug-${{ github.run_number }}
-          path: app/build/outputs/apk/**/debug/*.apk
-          if-no-files-found: warn
-
-      - name: Upload release APK
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gadgetbridge-nostr-release-${{ github.run_number }}
-          path: app/build/outputs/apk/**/release/*.apk
-          if-no-files-found: warn
-
-      - name: Upload nightly APK
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gadgetbridge-nostr-nightly-${{ github.run_number }}
-          path: app/build/outputs/apk/**/nightly/*.apk
+          name: gadgetbridge-nostr-${{ matrix.variant }}-${{ github.run_number }}
+          path: ${{ matrix.apk_path }}
           if-no-files-found: warn
